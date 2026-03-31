@@ -1,0 +1,200 @@
+Build a full-stack web application called "PrepGenius – AI Smart Study Planner".
+
+IMPORTANT:
+
+* The app must be user-specific with login and signup
+* Generate a REAL study timetable (day-wise), not a todo list
+* Include adaptive behavior and smart features
+* Must run smoothly inside Replit
+* Keep code clean, simple, and well-structured
+
+---
+
+TECH STACK:
+
+* Frontend: React.js + Tailwind CSS
+* Backend: Node.js + Express.js
+* Storage: In-memory arrays (no MongoDB to keep it simple)
+
+---
+
+UI/UX REQUIREMENTS:
+
+* Modern, minimal, clean UI
+* Soft colors (white, gray, light blue)
+* No large or distracting icons
+* Card-based layout with proper spacing
+* Smooth transitions and hover effects
+* Responsive design
+
+Pages:
+
+* Signup Page
+* Login Page
+* Dashboard
+* Study Planner
+
+---
+
+FEATURE 1: AUTHENTICATION (LOGIN + SIGNUP)
+
+Signup:
+
+* Fields: name, email
+* Store user in backend array
+
+Login:
+
+* Login using email
+* Store session in localStorage
+
+Logout:
+
+* Clear session and redirect to login
+
+---
+
+FEATURE 2: USER-SPECIFIC DATA
+
+* Each study plan must be linked to a user (email)
+* Each user sees only their own data
+
+---
+
+FEATURE 3: SMART STUDY TIMETABLE GENERATOR
+
+Input:
+
+* Subjects
+* Topics
+* Weakness level (1–5)
+* Available study hours per day
+
+Logic:
+
+* priority = weakness * 2
+* Distribute hours based on priority
+* Generate DAY-WISE timetable
+
+Example:
+Day 1:
+
+* Math (Integration) – 2 hrs
+* DSA (Trees) – 1.5 hrs
+
+Day 2:
+
+* OS (Scheduling) – 2 hrs
+* DBMS – 1 hr
+
+---
+
+FEATURE 4: ADAPTIVE TIMETABLE (AI-LIKE FEATURE)
+
+* If a topic is NOT completed:
+  increase its priority for next day
+* Automatically adjust future timetable dynamically
+
+---
+
+FEATURE 5: PROGRESS TRACKER
+
+* Show all topics for logged-in user
+* Allow marking topics as completed
+* Progress bar:
+  (completed / total) * 100
+
+---
+
+FEATURE 6: PERFORMANCE PREDICTION
+
+* predicted_score = 50 + (completed / total) * 50
+* Display in dashboard card
+
+---
+
+FEATURE 7: SMART STUDY TIMER
+
+* Pomodoro timer:
+  25 min study + 5 min break
+* Start / Pause / Reset buttons
+* Countdown display
+* Clean UI
+
+---
+
+FEATURE 8: AI RECOMMENDATION CARD
+
+* Show message:
+  “Focus more on [subject]”
+* Based on highest weakness or incomplete topics
+
+---
+
+FEATURE 9: EMPTY STATE HANDLING
+
+* If no study plan exists:
+  Show:
+  "No study plan found. Create one to get started."
+
+---
+
+FEATURE 10: DAILY STUDY STREAK
+
+* Track how many consecutive days user studies
+* Show streak count on dashboard
+
+---
+
+BACKEND REQUIREMENTS:
+
+* Express server
+
+* APIs:
+
+  * POST /signup
+  * POST /login
+  * POST /generate-plan
+  * GET /plans?user=email
+  * PUT /plans/:id
+
+* Use in-memory arrays:
+  users = []
+  plans = []
+
+---
+
+FRONTEND REQUIREMENTS:
+
+* React Hooks
+* Axios for API calls
+* React Router
+* Reusable components:
+
+  * Navbar
+  * Card
+  * Button
+
+---
+
+OUTPUT FORMAT:
+
+* Provide full folder structure
+* Provide code file-by-file
+* Include package.json
+* Include run instructions
+
+---
+
+GOAL:
+
+This is a college project demo.
+
+The app must:
+
+* Look modern and professional
+* Have login/signup
+* Be user-specific
+* Generate real timetable
+* Include adaptive and smart features
+* Work smoothly without errors

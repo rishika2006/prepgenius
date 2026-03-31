@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
-import { db, studyPlanTable, streakTable } from "@workspace/db";
+import { db, studyPlanTable, streakTable, usersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 
 const router: IRouter = Router();
 
@@ -40,6 +41,21 @@ const PREDEFINED_QUESTIONS: Record<string, string[]> = {
     "Explain the concept of Big O notation.",
     "What is recursion and when should you use it?",
   ],
+  dsa: [
+    "What is the time complexity of a binary search?",
+    "Explain the difference between BFS and DFS.",
+    "How does a hash table handle collisions?",
+  ],
+  os: [
+    "What is the difference between a process and a thread?",
+    "Explain the concept of deadlock and how to prevent it.",
+    "What is virtual memory and how does paging work?",
+  ],
+  dbms: [
+    "What is normalization and what are the normal forms?",
+    "Explain the ACID properties of a database transaction.",
+    "What is the difference between SQL and NoSQL databases?",
+  ],
   economics: [
     "What is the law of supply and demand?",
     "Explain the concept of opportunity cost.",
@@ -52,24 +68,24 @@ const PREDEFINED_QUESTIONS: Record<string, string[]> = {
   ],
 };
 
-router.get("/recommendations", async (_req, res) => {
-  const plans = await db.select().from(studyPlanTable);
+router.get("/recommendations", requireAuth, async (req: AuthRequest, res) => {
+  const userEmail = req.userEmail!;
+  const plans = await db.select().from(studyPlanTable).where(eq(studyPlanTable.userEmail, userEmail));
 
   if (plans.length === 0) {
     res.json([]);
     return;
   }
 
-  // Group by subject and find highest weakness per subject
   const subjectMap = new Map<string, typeof plans[0]>();
   for (const plan of plans) {
+    if (plan.status === "completed") continue;
     const existing = subjectMap.get(plan.subject.toLowerCase());
     if (!existing || plan.weakness > existing.weakness) {
       subjectMap.set(plan.subject.toLowerCase(), plan);
     }
   }
 
-  // Sort by weakness descending, take top 3 weak subjects
   const sorted = Array.from(subjectMap.values())
     .sort((a, b) => b.weakness - a.weakness)
     .slice(0, 3);
@@ -109,9 +125,11 @@ router.get("/questions", (req, res) => {
   res.json(result);
 });
 
-router.get("/dashboard/summary", async (_req, res) => {
-  const plans = await db.select().from(studyPlanTable);
+router.get("/dashboard/summary", requireAuth, async (req: AuthRequest, res) => {
+  const userEmail = req.userEmail!;
+  const plans = await db.select().from(studyPlanTable).where(eq(studyPlanTable.userEmail, userEmail));
   const [streak] = await db.select().from(streakTable).limit(1);
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.email, userEmail)).limit(1);
 
   const total = plans.length;
   const completed = plans.filter((p) => p.status === "completed").length;
@@ -141,6 +159,7 @@ router.get("/dashboard/summary", async (_req, res) => {
     predictedScore: Math.round(predictedScore * 10) / 10,
     currentStreak: isStreakActive ? (streak?.currentStreak ?? 0) : 0,
     avgWeakness,
+    userName: user?.name ?? "Student",
   });
 });
 

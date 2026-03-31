@@ -3,12 +3,11 @@
  * Do not edit manually.
  * Api
  * PrepGenius AI Smart Study Planner API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -16,7 +15,49 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * @summary Generate a study plan
+ * @summary Create a new account
+ */
+export const SignupBody = zod.object({
+  name: zod.string(),
+  email: zod.string().email(),
+});
+
+/**
+ * @summary Login with email
+ */
+export const LoginBody = zod.object({
+  email: zod.string().email(),
+});
+
+export const LoginResponse = zod.object({
+  token: zod.string(),
+  user: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    email: zod.string(),
+    createdAt: zod.coerce.date(),
+  }),
+});
+
+/**
+ * @summary Logout
+ */
+export const LogoutResponse = zod.object({
+  message: zod.string(),
+});
+
+/**
+ * @summary Get current user
+ */
+export const GetMeResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Add a topic to the study curriculum
  */
 export const generatePlanBodyWeaknessMax = 5;
 
@@ -28,10 +69,11 @@ export const GeneratePlanBody = zod.object({
 });
 
 /**
- * @summary Get all study plans
+ * @summary Get all study plans for current user
  */
 export const GetPlansResponseItem = zod.object({
   id: zod.number(),
+  userEmail: zod.string(),
   subject: zod.string(),
   topic: zod.string(),
   weakness: zod.number(),
@@ -44,7 +86,7 @@ export const GetPlansResponseItem = zod.object({
 export const GetPlansResponse = zod.array(GetPlansResponseItem);
 
 /**
- * @summary Update a study plan (mark as completed, etc.)
+ * @summary Update a study plan
  */
 export const UpdatePlanParams = zod.object({
   id: zod.coerce.number(),
@@ -60,6 +102,7 @@ export const UpdatePlanBody = zod.object({
 
 export const UpdatePlanResponse = zod.object({
   id: zod.number(),
+  userEmail: zod.string(),
   subject: zod.string(),
   topic: zod.string(),
   weakness: zod.number(),
@@ -78,7 +121,67 @@ export const DeletePlanParams = zod.object({
 });
 
 /**
- * @summary Predict performance score based on progress
+ * @summary Generate day-wise timetable from current plans
+ */
+export const generateTimetableBodyHoursPerDayMax = 16;
+
+export const GenerateTimetableBody = zod.object({
+  hoursPerDay: zod.number().min(1).max(generateTimetableBodyHoursPerDayMax),
+});
+
+export const GenerateTimetableResponseItem = zod.object({
+  id: zod.number(),
+  userEmail: zod.string(),
+  dayNumber: zod.number(),
+  subject: zod.string(),
+  topic: zod.string(),
+  allocatedHours: zod.number(),
+  isCompleted: zod.boolean(),
+  isAdaptiveBump: zod.boolean(),
+});
+export const GenerateTimetableResponse = zod.array(
+  GenerateTimetableResponseItem,
+);
+
+/**
+ * @summary Get day-wise timetable for current user
+ */
+export const GetTimetableResponseItem = zod.object({
+  id: zod.number(),
+  userEmail: zod.string(),
+  dayNumber: zod.number(),
+  subject: zod.string(),
+  topic: zod.string(),
+  allocatedHours: zod.number(),
+  isCompleted: zod.boolean(),
+  isAdaptiveBump: zod.boolean(),
+});
+export const GetTimetableResponse = zod.array(GetTimetableResponseItem);
+
+/**
+ * @summary Mark timetable entry as completed (adaptive)
+ */
+export const UpdateTimetableEntryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateTimetableEntryBody = zod.object({
+  isCompleted: zod.boolean(),
+});
+
+export const UpdateTimetableEntryResponse = zod.object({
+  id: zod.number(),
+  userEmail: zod.string(),
+  dayNumber: zod.number(),
+  subject: zod.string(),
+  topic: zod.string(),
+  allocatedHours: zod.number(),
+  isCompleted: zod.boolean(),
+  isAdaptiveBump: zod.boolean(),
+});
+
+/**
+ * @summary Predict performance score
  */
 export const PredictPerformanceResponse = zod.object({
   predictedScore: zod.number(),
@@ -97,7 +200,7 @@ export const GetStreakResponse = zod.object({
 });
 
 /**
- * @summary Record study activity (updates streak)
+ * @summary Record study activity
  */
 export const UpdateStreakResponse = zod.object({
   currentStreak: zod.number(),
@@ -106,7 +209,7 @@ export const UpdateStreakResponse = zod.object({
 });
 
 /**
- * @summary Get smart subject recommendations based on weakness
+ * @summary Get smart recommendations
  */
 export const GetRecommendationsResponseItem = zod.object({
   subject: zod.string(),
@@ -144,4 +247,5 @@ export const GetDashboardSummaryResponse = zod.object({
   predictedScore: zod.number(),
   currentStreak: zod.number(),
   avgWeakness: zod.number(),
+  userName: zod.string(),
 });

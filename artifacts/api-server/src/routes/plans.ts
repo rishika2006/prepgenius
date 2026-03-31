@@ -1,7 +1,8 @@
 import { Router, type IRouter } from "express";
 import { db, studyPlanTable, streakTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { z } from "zod";
+import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 
 const router: IRouter = Router();
 
@@ -20,7 +21,8 @@ const updatePlanInputSchema = z.object({
   studyHours: z.number().positive().optional(),
 });
 
-router.post("/generate-plan", async (req, res) => {
+router.post("/generate-plan", requireAuth, async (req: AuthRequest, res) => {
+  const userEmail = req.userEmail!;
   const parsed = generatePlanInputSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid input" });
@@ -32,22 +34,25 @@ router.post("/generate-plan", async (req, res) => {
 
   const [plan] = await db
     .insert(studyPlanTable)
-    .values({ subject, topic, weakness, studyHours, priority, status: "pending" })
+    .values({ userEmail, subject, topic, weakness, studyHours, priority, status: "pending" })
     .returning();
 
   res.status(201).json(plan);
 });
 
-router.get("/plans", async (_req, res) => {
+router.get("/plans", requireAuth, async (req: AuthRequest, res) => {
+  const userEmail = req.userEmail!;
   const plans = await db
     .select()
     .from(studyPlanTable)
+    .where(eq(studyPlanTable.userEmail, userEmail))
     .orderBy(studyPlanTable.createdAt);
 
   res.json(plans);
 });
 
-router.put("/plans/:id", async (req, res) => {
+router.put("/plans/:id", requireAuth, async (req: AuthRequest, res) => {
+  const userEmail = req.userEmail!;
   const id = parseInt(req.params.id, 10);
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid plan ID" });
@@ -72,7 +77,7 @@ router.put("/plans/:id", async (req, res) => {
   const [updated] = await db
     .update(studyPlanTable)
     .set(updateData)
-    .where(eq(studyPlanTable.id, id))
+    .where(and(eq(studyPlanTable.id, id), eq(studyPlanTable.userEmail, userEmail)))
     .returning();
 
   if (!updated) {
@@ -80,7 +85,6 @@ router.put("/plans/:id", async (req, res) => {
     return;
   }
 
-  // If marking as in-progress or completed, record study activity
   if (parsed.data.status === "in-progress" || parsed.data.status === "completed") {
     const today = new Date().toISOString().split("T")[0];
     const [existing] = await db.select().from(streakTable).limit(1);
@@ -110,14 +114,18 @@ router.put("/plans/:id", async (req, res) => {
   res.json(updated);
 });
 
-router.delete("/plans/:id", async (req, res) => {
+router.delete("/plans/:id", requireAuth, async (req: AuthRequest, res) => {
+  const userEmail = req.userEmail!;
   const id = parseInt(req.params.id, 10);
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid plan ID" });
     return;
   }
 
-  await db.delete(studyPlanTable).where(eq(studyPlanTable.id, id));
+  await db
+    .delete(studyPlanTable)
+    .where(and(eq(studyPlanTable.id, id), eq(studyPlanTable.userEmail, userEmail)));
+
   res.status(204).send();
 });
 

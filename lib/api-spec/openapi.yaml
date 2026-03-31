@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: PrepGenius AI Smart Study Planner API
 servers:
   - url: /api
@@ -9,8 +9,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
   - name: plans
     description: Study plan operations
+  - name: timetable
+    description: Day-wise timetable operations
   - name: progress
     description: Progress tracking operations
   - name: dashboard
@@ -21,7 +25,6 @@ paths:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -30,11 +33,99 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
 
+  /signup:
+    post:
+      operationId: signup
+      tags: [auth]
+      summary: Create a new account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupInput"
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "409":
+          description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /generate-plan:
     post:
       operationId: generatePlan
       tags: [plans]
-      summary: Generate a study plan
+      summary: Add a topic to the study curriculum
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -53,7 +144,9 @@ paths:
     get:
       operationId: getPlans
       tags: [plans]
-      summary: Get all study plans
+      summary: Get all study plans for current user
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: List of study plans
@@ -68,7 +161,9 @@ paths:
     put:
       operationId: updatePlan
       tags: [plans]
-      summary: Update a study plan (mark as completed, etc.)
+      summary: Update a study plan
+      security:
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
@@ -92,6 +187,8 @@ paths:
       operationId: deletePlan
       tags: [plans]
       summary: Delete a study plan
+      security:
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
@@ -102,11 +199,89 @@ paths:
         "204":
           description: Plan deleted
 
+  /timetable/generate:
+    post:
+      operationId: generateTimetable
+      tags: [timetable]
+      summary: Generate day-wise timetable from current plans
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateTimetableInput"
+      responses:
+        "200":
+          description: Generated timetable entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimetableEntry"
+
+  /timetable:
+    get:
+      operationId: getTimetable
+      tags: [timetable]
+      summary: Get day-wise timetable for current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Timetable entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimetableEntry"
+    delete:
+      operationId: clearTimetable
+      tags: [timetable]
+      summary: Clear current timetable
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Timetable cleared
+
+  /timetable/{id}:
+    put:
+      operationId: updateTimetableEntry
+      tags: [timetable]
+      summary: Mark timetable entry as completed (adaptive)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTimetableEntryInput"
+      responses:
+        "200":
+          description: Updated timetable entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimetableEntry"
+
   /predict:
     get:
       operationId: predictPerformance
       tags: [progress]
-      summary: Predict performance score based on progress
+      summary: Predict performance score
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Performance prediction
@@ -120,6 +295,8 @@ paths:
       operationId: getStreak
       tags: [progress]
       summary: Get daily study streak
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Streak info
@@ -130,7 +307,9 @@ paths:
     post:
       operationId: updateStreak
       tags: [progress]
-      summary: Record study activity (updates streak)
+      summary: Record study activity
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Updated streak
@@ -143,10 +322,12 @@ paths:
     get:
       operationId: getRecommendations
       tags: [dashboard]
-      summary: Get smart subject recommendations based on weakness
+      summary: Get smart recommendations
+      security:
+        - bearerAuth: []
       responses:
         "200":
-          description: Recommendations list
+          description: Recommendations
           content:
             application/json:
               schema:
@@ -167,7 +348,7 @@ paths:
             type: string
       responses:
         "200":
-          description: Question suggestions
+          description: Questions
           content:
             application/json:
               schema:
@@ -180,6 +361,8 @@ paths:
       operationId: getDashboardSummary
       tags: [dashboard]
       summary: Get dashboard summary stats
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Summary stats
@@ -189,14 +372,73 @@ paths:
                 $ref: "#/components/schemas/DashboardSummary"
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
   schemas:
     HealthStatus:
       type: object
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    SuccessResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    SignupInput:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+      required: [name, email]
+
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required: [email]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, email, createdAt]
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required: [token, user]
 
     GeneratePlanInput:
       type: object
@@ -211,11 +453,7 @@ components:
           maximum: 5
         studyHours:
           type: number
-      required:
-        - subject
-        - topic
-        - weakness
-        - studyHours
+      required: [subject, topic, weakness, studyHours]
 
     UpdatePlanInput:
       type: object
@@ -237,6 +475,8 @@ components:
       properties:
         id:
           type: integer
+        userEmail:
+          type: string
         subject:
           type: string
         topic:
@@ -256,16 +496,44 @@ components:
         updatedAt:
           type: string
           format: date-time
-      required:
-        - id
-        - subject
-        - topic
-        - weakness
-        - studyHours
-        - priority
-        - status
-        - createdAt
-        - updatedAt
+      required: [id, userEmail, subject, topic, weakness, studyHours, priority, status, createdAt, updatedAt]
+
+    GenerateTimetableInput:
+      type: object
+      properties:
+        hoursPerDay:
+          type: number
+          minimum: 1
+          maximum: 16
+      required: [hoursPerDay]
+
+    UpdateTimetableEntryInput:
+      type: object
+      properties:
+        isCompleted:
+          type: boolean
+      required: [isCompleted]
+
+    TimetableEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        userEmail:
+          type: string
+        dayNumber:
+          type: integer
+        subject:
+          type: string
+        topic:
+          type: string
+        allocatedHours:
+          type: number
+        isCompleted:
+          type: boolean
+        isAdaptiveBump:
+          type: boolean
+      required: [id, userEmail, dayNumber, subject, topic, allocatedHours, isCompleted, isAdaptiveBump]
 
     PerformancePrediction:
       type: object
@@ -278,11 +546,7 @@ components:
           type: integer
         completionRate:
           type: number
-      required:
-        - predictedScore
-        - completed
-        - total
-        - completionRate
+      required: [predictedScore, completed, total, completionRate]
 
     StreakInfo:
       type: object
@@ -294,9 +558,7 @@ components:
           nullable: true
         isStreakActive:
           type: boolean
-      required:
-        - currentStreak
-        - isStreakActive
+      required: [currentStreak, isStreakActive]
 
     Recommendation:
       type: object
@@ -309,11 +571,7 @@ components:
           type: integer
         reason:
           type: string
-      required:
-        - subject
-        - topic
-        - weakness
-        - reason
+      required: [subject, topic, weakness, reason]
 
     Question:
       type: object
@@ -324,10 +582,7 @@ components:
           type: string
         topic:
           type: string
-      required:
-        - id
-        - question
-        - topic
+      required: [id, question, topic]
 
     DashboardSummary:
       type: object
@@ -348,12 +603,6 @@ components:
           type: integer
         avgWeakness:
           type: number
-      required:
-        - totalPlans
-        - completedPlans
-        - inProgressPlans
-        - pendingPlans
-        - completionRate
-        - predictedScore
-        - currentStreak
-        - avgWeakness
+        userName:
+          type: string
+      required: [totalPlans, completedPlans, inProgressPlans, pendingPlans, completionRate, predictedScore, currentStreak, avgWeakness, userName]

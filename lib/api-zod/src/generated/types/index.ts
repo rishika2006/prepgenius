@@ -3,18 +3,27 @@
  * Do not edit manually.
  * Api
  * PrepGenius AI Smart Study Planner API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
+export * from "./authResponse";
 export * from "./dashboardSummary";
+export * from "./errorResponse";
 export * from "./generatePlanInput";
+export * from "./generateTimetableInput";
 export * from "./getQuestionsParams";
 export * from "./healthStatus";
+export * from "./loginInput";
 export * from "./performancePrediction";
 export * from "./question";
 export * from "./recommendation";
+export * from "./signupInput";
 export * from "./streakInfo";
 export * from "./studyPlan";
 export * from "./studyPlanStatus";
+export * from "./successResponse";
+export * from "./timetableEntry";
 export * from "./updatePlanInput";
 export * from "./updatePlanInputStatus";
+export * from "./updateTimetableEntryInput";
+export * from "./user";

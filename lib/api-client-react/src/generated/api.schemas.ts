@@ -3,10 +3,39 @@
  * Do not edit manually.
  * Api
  * PrepGenius AI Smart Study Planner API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface SuccessResponse {
+  message: string;
+}
+
+export interface SignupInput {
+  name: string;
+  email: string;
+}
+
+export interface LoginInput {
+  email: string;
+}
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  createdAt: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
 }
 
 export interface GeneratePlanInput {
@@ -48,6 +77,7 @@ export const StudyPlanStatus = {
 
 export interface StudyPlan {
   id: number;
+  userEmail: string;
   subject: string;
   topic: string;
   weakness: number;
@@ -56,6 +86,29 @@ export interface StudyPlan {
   status: StudyPlanStatus;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface GenerateTimetableInput {
+  /**
+   * @minimum 1
+   * @maximum 16
+   */
+  hoursPerDay: number;
+}
+
+export interface UpdateTimetableEntryInput {
+  isCompleted: boolean;
+}
+
+export interface TimetableEntry {
+  id: number;
+  userEmail: string;
+  dayNumber: number;
+  subject: string;
+  topic: string;
+  allocatedHours: number;
+  isCompleted: boolean;
+  isAdaptiveBump: boolean;
 }
 
 export interface PerformancePrediction {
@@ -93,6 +146,7 @@ export interface DashboardSummary {
   predictedScore: number;
   currentStreak: number;
   avgWeakness: number;
+  userName: string;
 }
 
 export type GetQuestionsParams = {

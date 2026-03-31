@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * PrepGenius AI Smart Study Planner API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -17,16 +17,25 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AuthResponse,
   DashboardSummary,
+  ErrorResponse,
   GeneratePlanInput,
+  GenerateTimetableInput,
   GetQuestionsParams,
   HealthStatus,
+  LoginInput,
   PerformancePrediction,
   Question,
   Recommendation,
+  SignupInput,
   StreakInfo,
   StudyPlan,
+  SuccessResponse,
+  TimetableEntry,
   UpdatePlanInput,
+  UpdateTimetableEntryInput,
+  User,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -39,7 +48,6 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
@@ -115,7 +123,323 @@ export function useHealthCheck<
 }
 
 /**
- * @summary Generate a study plan
+ * @summary Create a new account
+ */
+export const getSignupUrl = () => {
+  return `/api/signup`;
+};
+
+export const signup = async (
+  signupInput: SignupInput,
+  options?: RequestInit,
+): Promise<AuthResponse> => {
+  return customFetch<AuthResponse>(getSignupUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(signupInput),
+  });
+};
+
+export const getSignupMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof signup>>,
+    TError,
+    { data: BodyType<SignupInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof signup>>,
+  TError,
+  { data: BodyType<SignupInput> },
+  TContext
+> => {
+  const mutationKey = ["signup"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof signup>>,
+    { data: BodyType<SignupInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return signup(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SignupMutationResult = NonNullable<
+  Awaited<ReturnType<typeof signup>>
+>;
+export type SignupMutationBody = BodyType<SignupInput>;
+export type SignupMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Create a new account
+ */
+export const useSignup = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof signup>>,
+    TError,
+    { data: BodyType<SignupInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof signup>>,
+  TError,
+  { data: BodyType<SignupInput> },
+  TContext
+> => {
+  return useMutation(getSignupMutationOptions(options));
+};
+
+/**
+ * @summary Login with email
+ */
+export const getLoginUrl = () => {
+  return `/api/login`;
+};
+
+export const login = async (
+  loginInput: LoginInput,
+  options?: RequestInit,
+): Promise<AuthResponse> => {
+  return customFetch<AuthResponse>(getLoginUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(loginInput),
+  });
+};
+
+export const getLoginMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof login>>,
+    TError,
+    { data: BodyType<LoginInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof login>>,
+  TError,
+  { data: BodyType<LoginInput> },
+  TContext
+> => {
+  const mutationKey = ["login"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof login>>,
+    { data: BodyType<LoginInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return login(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LoginMutationResult = NonNullable<
+  Awaited<ReturnType<typeof login>>
+>;
+export type LoginMutationBody = BodyType<LoginInput>;
+export type LoginMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Login with email
+ */
+export const useLogin = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof login>>,
+    TError,
+    { data: BodyType<LoginInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof login>>,
+  TError,
+  { data: BodyType<LoginInput> },
+  TContext
+> => {
+  return useMutation(getLoginMutationOptions(options));
+};
+
+/**
+ * @summary Logout
+ */
+export const getLogoutUrl = () => {
+  return `/api/logout`;
+};
+
+export const logout = async (
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getLogoutUrl(), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getLogoutMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof logout>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof logout>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["logout"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof logout>>,
+    void
+  > = () => {
+    return logout(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LogoutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof logout>>
+>;
+
+export type LogoutMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Logout
+ */
+export const useLogout = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof logout>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof logout>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getLogoutMutationOptions(options));
+};
+
+/**
+ * @summary Get current user
+ */
+export const getGetMeUrl = () => {
+  return `/api/me`;
+};
+
+export const getMe = async (options?: RequestInit): Promise<User> => {
+  return customFetch<User>(getGetMeUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMeQueryKey = () => {
+  return [`/api/me`] as const;
+};
+
+export const getGetMeQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMe>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMeQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMe>>> = ({
+    signal,
+  }) => getMe({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMe>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMeQueryResult = NonNullable<Awaited<ReturnType<typeof getMe>>>;
+export type GetMeQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get current user
+ */
+
+export function useGetMe<
+  TData = Awaited<ReturnType<typeof getMe>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMeQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Add a topic to the study curriculum
  */
 export const getGeneratePlanUrl = () => {
   return `/api/generate-plan`;
@@ -178,7 +502,7 @@ export type GeneratePlanMutationBody = BodyType<GeneratePlanInput>;
 export type GeneratePlanMutationError = ErrorType<unknown>;
 
 /**
- * @summary Generate a study plan
+ * @summary Add a topic to the study curriculum
  */
 export const useGeneratePlan = <
   TError = ErrorType<unknown>,
@@ -201,7 +525,7 @@ export const useGeneratePlan = <
 };
 
 /**
- * @summary Get all study plans
+ * @summary Get all study plans for current user
  */
 export const getGetPlansUrl = () => {
   return `/api/plans`;
@@ -246,7 +570,7 @@ export type GetPlansQueryResult = NonNullable<
 export type GetPlansQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get all study plans
+ * @summary Get all study plans for current user
  */
 
 export function useGetPlans<
@@ -266,7 +590,7 @@ export function useGetPlans<
 }
 
 /**
- * @summary Update a study plan (mark as completed, etc.)
+ * @summary Update a study plan
  */
 export const getUpdatePlanUrl = (id: number) => {
   return `/api/plans/${id}`;
@@ -330,7 +654,7 @@ export type UpdatePlanMutationBody = BodyType<UpdatePlanInput>;
 export type UpdatePlanMutationError = ErrorType<unknown>;
 
 /**
- * @summary Update a study plan (mark as completed, etc.)
+ * @summary Update a study plan
  */
 export const useUpdatePlan = <
   TError = ErrorType<unknown>,
@@ -437,7 +761,335 @@ export const useDeletePlan = <
 };
 
 /**
- * @summary Predict performance score based on progress
+ * @summary Generate day-wise timetable from current plans
+ */
+export const getGenerateTimetableUrl = () => {
+  return `/api/timetable/generate`;
+};
+
+export const generateTimetable = async (
+  generateTimetableInput: GenerateTimetableInput,
+  options?: RequestInit,
+): Promise<TimetableEntry[]> => {
+  return customFetch<TimetableEntry[]>(getGenerateTimetableUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(generateTimetableInput),
+  });
+};
+
+export const getGenerateTimetableMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateTimetable>>,
+    TError,
+    { data: BodyType<GenerateTimetableInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateTimetable>>,
+  TError,
+  { data: BodyType<GenerateTimetableInput> },
+  TContext
+> => {
+  const mutationKey = ["generateTimetable"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateTimetable>>,
+    { data: BodyType<GenerateTimetableInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateTimetable(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateTimetableMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateTimetable>>
+>;
+export type GenerateTimetableMutationBody = BodyType<GenerateTimetableInput>;
+export type GenerateTimetableMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Generate day-wise timetable from current plans
+ */
+export const useGenerateTimetable = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateTimetable>>,
+    TError,
+    { data: BodyType<GenerateTimetableInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateTimetable>>,
+  TError,
+  { data: BodyType<GenerateTimetableInput> },
+  TContext
+> => {
+  return useMutation(getGenerateTimetableMutationOptions(options));
+};
+
+/**
+ * @summary Get day-wise timetable for current user
+ */
+export const getGetTimetableUrl = () => {
+  return `/api/timetable`;
+};
+
+export const getTimetable = async (
+  options?: RequestInit,
+): Promise<TimetableEntry[]> => {
+  return customFetch<TimetableEntry[]>(getGetTimetableUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTimetableQueryKey = () => {
+  return [`/api/timetable`] as const;
+};
+
+export const getGetTimetableQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTimetable>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getTimetable>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTimetableQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTimetable>>> = ({
+    signal,
+  }) => getTimetable({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTimetable>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetTimetableQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTimetable>>
+>;
+export type GetTimetableQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get day-wise timetable for current user
+ */
+
+export function useGetTimetable<
+  TData = Awaited<ReturnType<typeof getTimetable>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getTimetable>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTimetableQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Clear current timetable
+ */
+export const getClearTimetableUrl = () => {
+  return `/api/timetable`;
+};
+
+export const clearTimetable = async (options?: RequestInit): Promise<void> => {
+  return customFetch<void>(getClearTimetableUrl(), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getClearTimetableMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clearTimetable>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof clearTimetable>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["clearTimetable"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof clearTimetable>>,
+    void
+  > = () => {
+    return clearTimetable(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ClearTimetableMutationResult = NonNullable<
+  Awaited<ReturnType<typeof clearTimetable>>
+>;
+
+export type ClearTimetableMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Clear current timetable
+ */
+export const useClearTimetable = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clearTimetable>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof clearTimetable>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getClearTimetableMutationOptions(options));
+};
+
+/**
+ * @summary Mark timetable entry as completed (adaptive)
+ */
+export const getUpdateTimetableEntryUrl = (id: number) => {
+  return `/api/timetable/${id}`;
+};
+
+export const updateTimetableEntry = async (
+  id: number,
+  updateTimetableEntryInput: UpdateTimetableEntryInput,
+  options?: RequestInit,
+): Promise<TimetableEntry> => {
+  return customFetch<TimetableEntry>(getUpdateTimetableEntryUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateTimetableEntryInput),
+  });
+};
+
+export const getUpdateTimetableEntryMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTimetableEntry>>,
+    TError,
+    { id: number; data: BodyType<UpdateTimetableEntryInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateTimetableEntry>>,
+  TError,
+  { id: number; data: BodyType<UpdateTimetableEntryInput> },
+  TContext
+> => {
+  const mutationKey = ["updateTimetableEntry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateTimetableEntry>>,
+    { id: number; data: BodyType<UpdateTimetableEntryInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateTimetableEntry(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateTimetableEntryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateTimetableEntry>>
+>;
+export type UpdateTimetableEntryMutationBody =
+  BodyType<UpdateTimetableEntryInput>;
+export type UpdateTimetableEntryMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Mark timetable entry as completed (adaptive)
+ */
+export const useUpdateTimetableEntry = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTimetableEntry>>,
+    TError,
+    { id: number; data: BodyType<UpdateTimetableEntryInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateTimetableEntry>>,
+  TError,
+  { id: number; data: BodyType<UpdateTimetableEntryInput> },
+  TContext
+> => {
+  return useMutation(getUpdateTimetableEntryMutationOptions(options));
+};
+
+/**
+ * @summary Predict performance score
  */
 export const getPredictPerformanceUrl = () => {
   return `/api/predict`;
@@ -488,7 +1140,7 @@ export type PredictPerformanceQueryResult = NonNullable<
 export type PredictPerformanceQueryError = ErrorType<unknown>;
 
 /**
- * @summary Predict performance score based on progress
+ * @summary Predict performance score
  */
 
 export function usePredictPerformance<
@@ -577,7 +1229,7 @@ export function useGetStreak<
 }
 
 /**
- * @summary Record study activity (updates streak)
+ * @summary Record study activity
  */
 export const getUpdateStreakUrl = () => {
   return `/api/streak`;
@@ -635,7 +1287,7 @@ export type UpdateStreakMutationResult = NonNullable<
 export type UpdateStreakMutationError = ErrorType<unknown>;
 
 /**
- * @summary Record study activity (updates streak)
+ * @summary Record study activity
  */
 export const useUpdateStreak = <
   TError = ErrorType<unknown>,
@@ -658,7 +1310,7 @@ export const useUpdateStreak = <
 };
 
 /**
- * @summary Get smart subject recommendations based on weakness
+ * @summary Get smart recommendations
  */
 export const getGetRecommendationsUrl = () => {
   return `/api/recommendations`;
@@ -709,7 +1361,7 @@ export type GetRecommendationsQueryResult = NonNullable<
 export type GetRecommendationsQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get smart subject recommendations based on weakness
+ * @summary Get smart recommendations
  */
 
 export function useGetRecommendations<

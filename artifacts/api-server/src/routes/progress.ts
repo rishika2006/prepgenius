@@ -1,11 +1,13 @@
 import { Router, type IRouter } from "express";
 import { db, studyPlanTable, streakTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 
 const router: IRouter = Router();
 
-router.get("/predict", async (_req, res) => {
-  const plans = await db.select().from(studyPlanTable);
+router.get("/predict", requireAuth, async (req: AuthRequest, res) => {
+  const userEmail = req.userEmail!;
+  const plans = await db.select().from(studyPlanTable).where(eq(studyPlanTable.userEmail, userEmail));
   const total = plans.length;
   const completed = plans.filter((p) => p.status === "completed").length;
 
@@ -20,7 +22,7 @@ router.get("/predict", async (_req, res) => {
   });
 });
 
-router.get("/streak", async (_req, res) => {
+router.get("/streak", requireAuth, async (_req, res) => {
   const [streak] = await db.select().from(streakTable).limit(1);
 
   if (!streak) {
@@ -53,7 +55,7 @@ router.get("/streak", async (_req, res) => {
   });
 });
 
-router.post("/streak", async (_req, res) => {
+router.post("/streak", requireAuth, async (_req, res) => {
   const today = new Date().toISOString().split("T")[0];
   const [existing] = await db.select().from(streakTable).limit(1);
 

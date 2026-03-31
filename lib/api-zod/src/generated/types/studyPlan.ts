@@ -3,12 +3,13 @@
  * Do not edit manually.
  * Api
  * PrepGenius AI Smart Study Planner API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import type { StudyPlanStatus } from "./studyPlanStatus";
 
 export interface StudyPlan {
   id: number;
+  userEmail: string;
   subject: string;
   topic: string;
   weakness: number;

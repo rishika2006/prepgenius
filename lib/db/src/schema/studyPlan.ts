@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 
 export const studyPlanTable = pgTable("study_plan", {
   id: serial("id").primaryKey(),
+  userEmail: text("user_email").notNull().default(""),
   subject: text("subject").notNull(),
   topic: text("topic").notNull(),
   weakness: integer("weakness").notNull(),

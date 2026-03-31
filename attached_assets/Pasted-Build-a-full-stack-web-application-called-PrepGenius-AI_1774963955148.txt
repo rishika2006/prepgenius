@@ -1,0 +1,140 @@
+Build a full-stack web application called "PrepGenius – AI Smart Study Planner".
+
+IMPORTANT:
+
+* The project must run inside Replit
+* Use MongoDB (MongoDB Atlas connection)
+* Keep setup simple and clearly explained
+
+---
+
+TECH STACK:
+
+* Frontend: React.js + Tailwind CSS
+* Backend: Node.js + Express.js
+* Database: MongoDB with Mongoose
+
+---
+
+UI/UX REQUIREMENTS:
+
+* Modern, clean, minimal UI
+* Use soft colors (white, gray, light blue)
+* No large or distracting icons
+* Proper spacing and alignment
+* Card-based layout
+* Smooth and responsive design
+
+Pages:
+
+* Dashboard
+* Study Planner
+* Progress Tracker
+
+---
+
+CORE FEATURES:
+
+1. Study Plan Generator:
+
+* Input:
+  subject, topic, weakness (1–5), available study hours
+* Logic:
+  priority = weakness * 2
+* Store generated plans in MongoDB
+* Display timetable in clean format
+
+---
+
+2. Progress Tracker:
+
+* Store topics in MongoDB
+* Allow marking topics as completed
+* Progress bar:
+  (completed / total) * 100
+* Update in real time
+
+---
+
+3. Performance Prediction:
+
+* API calculates:
+  predicted_score = 50 + (completed / total) * 50
+* Fetch from backend and display
+
+---
+
+EXTRA FEATURES:
+
+4. Daily Study Streak:
+
+* Store last study date in MongoDB
+* Calculate streak dynamically
+
+5. Smart Recommendations:
+
+* Suggest weak subjects based on highest weakness level
+
+6. Question Suggestions:
+
+* Based on topic, show 2–3 predefined questions
+
+7. Dark Mode Toggle:
+
+* Light/Dark theme switch
+
+---
+
+BACKEND REQUIREMENTS:
+
+* Express server
+* Mongoose models:
+
+  * User (optional simple)
+  * StudyPlan (subject, topic, weakness, status)
+* Routes:
+
+  * POST /generate-plan
+  * GET /plans
+  * PUT /plans/:id
+  * GET /predict
+
+---
+
+FRONTEND REQUIREMENTS:
+
+* React Hooks
+* Axios for API calls
+* React Router
+* Reusable components:
+  Navbar, Card, Button
+
+---
+
+MONGODB SETUP:
+
+* Use MongoDB Atlas
+* Store connection string in .env file
+* Use process.env.MONGO_URI
+* Include clear steps to connect database
+
+---
+
+OUTPUT FORMAT:
+
+* Provide full folder structure
+* Provide code file-by-file
+* Include package.json
+* Include setup instructions (very important)
+
+---
+
+GOAL:
+
+This is a college project demo.
+The app should:
+
+* Work properly
+* Look professional
+* Use MongoDB successfully
+* Demonstrate all features clearly

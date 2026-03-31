@@ -1,15 +1,20 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: PrepGenius AI Smart Study Planner API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: plans
+    description: Study plan operations
+  - name: progress
+    description: Progress tracking operations
+  - name: dashboard
+    description: Dashboard summary operations
 paths:
   /healthz:
     get:
@@ -24,6 +29,165 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /generate-plan:
+    post:
+      operationId: generatePlan
+      tags: [plans]
+      summary: Generate a study plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeneratePlanInput"
+      responses:
+        "201":
+          description: Plan created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyPlan"
+
+  /plans:
+    get:
+      operationId: getPlans
+      tags: [plans]
+      summary: Get all study plans
+      responses:
+        "200":
+          description: List of study plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudyPlan"
+
+  /plans/{id}:
+    put:
+      operationId: updatePlan
+      tags: [plans]
+      summary: Update a study plan (mark as completed, etc.)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePlanInput"
+      responses:
+        "200":
+          description: Updated plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyPlan"
+    delete:
+      operationId: deletePlan
+      tags: [plans]
+      summary: Delete a study plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Plan deleted
+
+  /predict:
+    get:
+      operationId: predictPerformance
+      tags: [progress]
+      summary: Predict performance score based on progress
+      responses:
+        "200":
+          description: Performance prediction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PerformancePrediction"
+
+  /streak:
+    get:
+      operationId: getStreak
+      tags: [progress]
+      summary: Get daily study streak
+      responses:
+        "200":
+          description: Streak info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakInfo"
+    post:
+      operationId: updateStreak
+      tags: [progress]
+      summary: Record study activity (updates streak)
+      responses:
+        "200":
+          description: Updated streak
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakInfo"
+
+  /recommendations:
+    get:
+      operationId: getRecommendations
+      tags: [dashboard]
+      summary: Get smart subject recommendations based on weakness
+      responses:
+        "200":
+          description: Recommendations list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+
+  /questions:
+    get:
+      operationId: getQuestions
+      tags: [dashboard]
+      summary: Get question suggestions for a topic
+      parameters:
+        - name: topic
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Question suggestions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +198,162 @@ components:
       required:
         - status
 
+    GeneratePlanInput:
+      type: object
+      properties:
+        subject:
+          type: string
+        topic:
+          type: string
+        weakness:
+          type: integer
+          minimum: 1
+          maximum: 5
+        studyHours:
+          type: number
+      required:
+        - subject
+        - topic
+        - weakness
+        - studyHours
+
+    UpdatePlanInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, in-progress, completed]
+        subject:
+          type: string
+        topic:
+          type: string
+        weakness:
+          type: integer
+        studyHours:
+          type: number
+
+    StudyPlan:
+      type: object
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        topic:
+          type: string
+        weakness:
+          type: integer
+        studyHours:
+          type: number
+        priority:
+          type: integer
+        status:
+          type: string
+          enum: [pending, in-progress, completed]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - subject
+        - topic
+        - weakness
+        - studyHours
+        - priority
+        - status
+        - createdAt
+        - updatedAt
+
+    PerformancePrediction:
+      type: object
+      properties:
+        predictedScore:
+          type: number
+        completed:
+          type: integer
+        total:
+          type: integer
+        completionRate:
+          type: number
+      required:
+        - predictedScore
+        - completed
+        - total
+        - completionRate
+
+    StreakInfo:
+      type: object
+      properties:
+        currentStreak:
+          type: integer
+        lastStudyDate:
+          type: string
+          nullable: true
+        isStreakActive:
+          type: boolean
+      required:
+        - currentStreak
+        - isStreakActive
+
+    Recommendation:
+      type: object
+      properties:
+        subject:
+          type: string
+        topic:
+          type: string
+        weakness:
+          type: integer
+        reason:
+          type: string
+      required:
+        - subject
+        - topic
+        - weakness
+        - reason
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+        topic:
+          type: string
+      required:
+        - id
+        - question
+        - topic
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalPlans:
+          type: integer
+        completedPlans:
+          type: integer
+        inProgressPlans:
+          type: integer
+        pendingPlans:
+          type: integer
+        completionRate:
+          type: number
+        predictedScore:
+          type: number
+        currentStreak:
+          type: integer
+        avgWeakness:
+          type: number
+      required:
+        - totalPlans
+        - completedPlans
+        - inProgressPlans
+        - pendingPlans
+        - completionRate
+        - predictedScore
+        - currentStreak
+        - avgWeakness
